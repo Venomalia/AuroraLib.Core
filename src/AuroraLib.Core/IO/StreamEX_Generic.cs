@@ -139,7 +139,7 @@ namespace AuroraLib.Core.IO
             try
             {
                 stream.ReadExactly(buffer, 0, sizeInb);
-                Span<T> bSpan = MemoryMarshal.Cast<byte, T>(buffer.AsSpan());
+                Span<T> bSpan = MemoryMarshal.Cast<byte, T>(buffer.AsSpan(0, sizeInb));
                 Collection.AddRange(bSpan);
             }
             finally
@@ -180,7 +180,7 @@ namespace AuroraLib.Core.IO
                 Collection.CopyTo(copy, 0);
                 Span<T> values = new Span<T>(copy, 0, Collection.Count);
 
-                Span<byte> buffer = MemoryMarshal.Cast<T, byte>(copy.AsSpan());
+                Span<byte> buffer = MemoryMarshal.Cast<T, byte>(copy.AsSpan(0, Collection.Count));
                 stream.Write(buffer);
             }
             finally
