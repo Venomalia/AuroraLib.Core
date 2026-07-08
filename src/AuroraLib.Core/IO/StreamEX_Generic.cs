@@ -126,15 +126,15 @@ namespace AuroraLib.Core.IO
             ThrowIf.ReadOnly(Collection.IsReadOnly, nameof(Collection));
 
             int sizeInb = count * Unsafe.SizeOf<T>();
-#if !NET8_0_OR_GREATER
-            if (sizeInb < 0x400)
+
+            if (sizeInb < 0x300)
             {
                 Span<T> data = stackalloc T[count];
                 stream.Read(data);
                 Collection.AddRange(data);
                 return;
             }
-#endif
+
             byte[] buffer = ArrayPool<byte>.Shared.Rent(sizeInb);
             try
             {
