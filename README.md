@@ -40,7 +40,5 @@ It simplifies working across different .NET versions by providing extension meth
 |---------------------|------------------------------------------------------------------------------|
 | `Int24`             | A 24-bit signed integer.                                                     |
 | `UInt24`            | A 24-bit unsigned integer.                                                   |
-| `Identifier32`      | A 4-byte identifier, used for file signatures (similar to `DWORD`).          |
-| `Identifier64`      | An 8-byte identifier, used for extended file signatures.                     |
 
 [Benchmarks](https://github.com/Venomalia/AuroraLib.Core/blob/main/Benchmarks.md)
