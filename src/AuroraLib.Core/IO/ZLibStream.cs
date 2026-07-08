@@ -25,12 +25,15 @@ namespace AuroraLib.Core.IO
             _isCompress = mode == CompressionMode.Compress;
             _leaveOpen = leaveOpen;
             if (_isCompress)
-                stream.Write(new Header(CompressionLevel.Optimal));
+                stream.Write(new Header(ZLibCompressionLevel.Default));
             else if (!stream.Read<Header>().Validate())
                 throw new InvalidDataException();
         }
 
-        public ZLibStream(Stream stream, CompressionLevel compressionLevel, bool leaveOpen) : base(stream, compressionLevel, true)
+        public ZLibStream(Stream stream, CompressionLevel compressionLevel, bool leaveOpen) : this(stream, ToZLib(compressionLevel), leaveOpen)
+        { }
+
+        public ZLibStream(Stream stream, ZLibCompressionLevel compressionLevel, bool leaveOpen) : base(stream, ToSystem(compressionLevel), true)
         {
             adler32 = new Adler32();
             _isCompress = true;
@@ -65,33 +68,68 @@ namespace AuroraLib.Core.IO
             var baseStream = base.BaseStream;
             base.Dispose(disposing);
             if (disposing && _isCompress)
-               baseStream.Write(adler32.GetCurrentHashAsUInt32(), Endian.Big);
+                baseStream.Write(adler32.GetCurrentHashAsUInt32(), Endian.Big);
 
             if (!_leaveOpen)
                 baseStream.Dispose();
         }
+
+        /// <summary>
+        /// Indicates the compression level hint stored in the zlib header (FLEVEL).
+        /// </summary>
+        public enum ZLibCompressionLevel : byte
+        {
+            /// <summary>
+            /// Fastest compression. Corresponds to <see cref="CompressionLevel.NoCompression"/>.
+            /// </summary>
+            Fastest = 0,
+
+            /// <summary>
+            /// Fast compression. Corresponds to <see cref="CompressionLevel.Fastest"/>.
+            /// </summary>
+            Fast = 1,
+
+            /// <summary>
+            /// Default compression. Commonly corresponds to <see cref="CompressionLevel.Optimal"/>.
+            /// </summary>
+            Default = 2,
+
+            /// <summary>
+            /// Maximum compression. No direct equivalent exists in <see cref="CompressionLevel"/>.
+            /// </summary>
+            Maximum = 3,
+        }
+
+        private static CompressionLevel ToSystem(ZLibCompressionLevel level) => level switch
+        {
+            ZLibCompressionLevel.Fastest => CompressionLevel.NoCompression,
+            ZLibCompressionLevel.Fast => CompressionLevel.Fastest,
+            ZLibCompressionLevel.Default => CompressionLevel.Optimal,
+            _ => CompressionLevel.Optimal,
+        };
+
+        private static ZLibCompressionLevel ToZLib(CompressionLevel level) => level switch
+        {
+            CompressionLevel.NoCompression => ZLibCompressionLevel.Fastest,
+            CompressionLevel.Fastest => ZLibCompressionLevel.Fast,
+            _ => ZLibCompressionLevel.Default,
+        };
 
         private readonly struct Header
         {
             private readonly byte cmf;
             private readonly byte flg;
 
-            public Header(CompressionLevel level)
+            public Header(ZLibCompressionLevel level)
             {
                 cmf = 0x78;
-                switch (level)
+                flg = level switch
                 {
-                    case System.IO.Compression.CompressionLevel.NoCompression:
-                    case System.IO.Compression.CompressionLevel.Fastest:
-                        flg = 0x01;
-                        break;
-                    case System.IO.Compression.CompressionLevel.Optimal:
-                        flg = 0xDA;
-                        break;
-                    default:
-                        flg = 0x9C;
-                        break;
-                }
+                    ZLibCompressionLevel.Fastest => 0x01,
+                    ZLibCompressionLevel.Fast => 0x5E,
+                    ZLibCompressionLevel.Default => 0xDA,
+                    _ => 0x9C,
+                };
             }
 
             public bool IsDeflate => (cmf & 0x0F) == 8;
