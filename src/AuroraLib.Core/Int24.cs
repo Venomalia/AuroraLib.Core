@@ -13,6 +13,7 @@ namespace AuroraLib.Core
     /// </summary>
     [Serializable]
     [DebuggerDisplay("{Value}")]
+    [StructLayout(LayoutKind.Sequential, Size = 3)]
 #if NET8_0_OR_GREATER
     public readonly struct Int24 : IComparable, IConvertible, ISpanFormattable, IComparable<Int24>, IEquatable<Int24>, IBinaryInteger<Int24>, IMinMaxValue<Int24>, ISignedNumber<Int24>, IReversibleEndianness<Int24>, IUtf8SpanFormattable
 #elif NET6_0_OR_GREATER                  
