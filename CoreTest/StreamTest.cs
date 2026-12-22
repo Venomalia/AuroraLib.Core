@@ -197,6 +197,7 @@ namespace CoreUnitTest
 
         [TestMethod]
         [DataRow("Test123")]
+        [DataRow("")]
         public void ReadString(string actualVaule)
         {
             using (MemoryPoolStream stream = new MemoryPoolStream())
@@ -214,6 +215,7 @@ namespace CoreUnitTest
 
         [TestMethod]
         [DataRow("Test123")]
+        [DataRow("")]
         public void WriteString(string actualVaule)
         {
             using (MemoryPoolStream stream = new MemoryPoolStream())
@@ -233,6 +235,7 @@ namespace CoreUnitTest
 
         [TestMethod]
         [DataRow("Test123")]
+        [DataRow("")]
         public void ReadStringTerminate(string actualVaule)
         {
             using (MemoryPoolStream stream = new MemoryPoolStream())
@@ -251,6 +254,7 @@ namespace CoreUnitTest
 
         [TestMethod]
         [DataRow("Test123")]
+        [DataRow("")]
         public void WriteStringTerminate(string actualVaule)
         {
             using (MemoryPoolStream stream = new MemoryPoolStream())
