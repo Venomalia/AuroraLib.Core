@@ -15,11 +15,11 @@ namespace AuroraLib.Core
     [DebuggerDisplay("{Value}")]
     [StructLayout(LayoutKind.Sequential, Size = 3)]
 #if NET8_0_OR_GREATER
-    public readonly struct UInt24 : IComparable, IConvertible, ISpanFormattable, IComparable<UInt24>, IEquatable<UInt24>, IBinaryInteger<UInt24>, IMinMaxValue<UInt24>, IUnsignedNumber<UInt24>, IReversibleEndianness<UInt24>, IUtf8SpanFormattable
+    public readonly struct UInt24 : IComparable, IConvertible, ISpanFormattable, IComparable<UInt24>, IEquatable<UInt24>, IBinaryInteger<UInt24>, IMinMaxValue<UInt24>, IUnsignedNumber<UInt24>, IUtf8SpanFormattable
 #elif NET6_0_OR_GREATER
-    public readonly struct UInt24 : IComparable, IConvertible, ISpanFormattable, IComparable<UInt24>, IEquatable<UInt24>, IReversibleEndianness<UInt24>
+    public readonly struct UInt24 : IComparable, IConvertible, ISpanFormattable, IComparable<UInt24>, IEquatable<UInt24>
 #else
-    public readonly struct UInt24 : IComparable, IFormattable, IConvertible, IComparable<UInt24>, IEquatable<UInt24>, IReversibleEndianness<UInt24>
+    public readonly struct UInt24 : IComparable, IFormattable, IConvertible, IComparable<UInt24>, IEquatable<UInt24>
 #endif
     {
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]

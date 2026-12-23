@@ -78,7 +78,7 @@ namespace Benchmark.Benchmarks
             stream.Read<TestStruct>(buffer);
         }
 
-        public readonly record struct TestStruct(long Test1, int Test2, short Test3, byte Test4, byte Test5) : IReversibleEndianness<TestStruct>
+        public readonly record struct TestStruct(long Test1, int Test2, short Test3, byte Test4, byte Test5)
         {
             public TestStruct ReverseEndianness()
                 => new TestStruct(
