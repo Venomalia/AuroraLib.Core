@@ -2,7 +2,7 @@ using System;
 using System.Buffers;
 using System.Runtime.InteropServices;
 
-namespace AuroraLib.Core.Buffers
+namespace AuroraLib.Core.Internal
 {
     /// <summary>
     /// Used in <see cref="MemoryCastManager{TFrom, TTo}"/> to support recasting of the internal <see cref="Memory{TFrom}"/>.

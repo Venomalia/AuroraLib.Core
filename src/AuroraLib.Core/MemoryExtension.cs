@@ -1,7 +1,8 @@
+using AuroraLib.Core.Internal;
 using System;
 using System.Runtime.CompilerServices;
 
-namespace AuroraLib.Core.Buffers
+namespace AuroraLib.Core
 {
     public static class MemoryExtension
     {
