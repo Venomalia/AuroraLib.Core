@@ -160,17 +160,17 @@ namespace AuroraLib.Core.IO
 
             if (Collection is List<T> list)
             {
-                Write(stream, (ReadOnlySpan<T>)list.UnsafeAsSpan());
+                stream.Write<T>(CollectionsMarshal.AsSpan(list));
                 return;
             }
             else if (Collection is PoolList<T> pool)
             {
-                Write(stream, (ReadOnlySpan<T>)pool.UnsafeAsSpan());
+                stream.Write<T>(pool.UnsafeAsSpan());
                 return;
             }
             else if (Collection is T[] array)
             {
-                Write(stream, (ReadOnlySpan<T>)array);
+                stream.Write<T>(array);
                 return;
             }
 

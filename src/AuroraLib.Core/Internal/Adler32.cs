@@ -1,8 +1,7 @@
 #if !NET6_0_OR_GREATER
 using System;
-using System.Buffers.Binary;
 
-namespace AuroraLib.Core.IO
+namespace AuroraLib.Core.Internal
 {
     internal sealed class Adler32
     {
