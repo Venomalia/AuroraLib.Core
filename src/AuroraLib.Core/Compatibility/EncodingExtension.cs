@@ -1,37 +1,11 @@
-using System;
-using System.Diagnostics;
-using System.Runtime.CompilerServices;
-using System.Text;
-
-namespace AuroraLib.Core.Text
-{
-    /// <summary>
-    /// Encoding Extra functions
-    /// </summary>
-    public static class EncodingX
-    {
-        /// <summary>
-        /// The default encoding used for operations.
-        /// </summary>
-        public static Encoding DefaultEncoding { get; set; } = Encoding.GetEncoding(28591);
-
-        /// <summary>
-        /// Converts a span of bytes to a string, stopping at the specified terminator byte.
-        /// </summary>
-        /// <param name="bytes">The span of bytes to convert.</param>
-        /// <param name="encoding">The encoding to use for the conversion.</param>
-        /// <param name="terminator">The terminator byte indicating the end of the string.</param>
-        /// <returns>The resulting string.</returns>
-        [DebuggerStepThrough]
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static string GetCString(this Encoding encoding, ReadOnlySpan<byte> bytes, byte terminator = 0x0)
-        {
-            int length = bytes.IndexOf(terminator);
-            if (length == -1) length = bytes.Length;
-            return encoding.GetString(bytes.Slice(0, length));
-        }
-
 #if NET20_OR_GREATER || NETSTANDARD2_0
+#pragma warning disable IDE0130
+namespace System.Text
+#pragma warning restore IDE0130
+{
+    public static class EncodingExtension
+    {
+
         /// <inheritdoc cref="Encoding.GetString(byte[])"/>
         public static unsafe string GetString(this Encoding encoding, ReadOnlySpan<byte> bytes)
         {
@@ -73,6 +47,6 @@ namespace AuroraLib.Core.Text
             fixed (char* charPtr = chars)
                 return encoding.GetByteCount(charPtr, chars.Length);
         }
-#endif
     }
 }
+#endif

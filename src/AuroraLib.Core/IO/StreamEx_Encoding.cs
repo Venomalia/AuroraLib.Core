@@ -1,6 +1,5 @@
 using AuroraLib.Core.Collections;
 using AuroraLib.Core.Exceptions;
-using AuroraLib.Core.Text;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -12,6 +11,11 @@ namespace AuroraLib.Core.IO
 {
     public static partial class StreamEx
     {
+        /// <summary>
+        /// The default encoding used for operations.
+        /// </summary>
+        public static Encoding DefaultEncoding { get; set; } = Encoding.GetEncoding(28591);
+
         #region Read Span<char>
         /// <summary>
         /// Reads characters from the stream into the provided character span, until it is filled.
@@ -35,7 +39,7 @@ namespace AuroraLib.Core.IO
 
         /// <inheritdoc cref=" Read(Stream,Span{char}, Encoding)"/>
         [DebuggerStepThrough]
-        public static int Read(this Stream stream, Span<char> chars) => stream.Read(chars, EncodingX.DefaultEncoding);
+        public static int Read(this Stream stream, Span<char> chars) => stream.Read(chars, DefaultEncoding);
 
         #endregion
 
@@ -67,7 +71,7 @@ namespace AuroraLib.Core.IO
         [DebuggerStepThrough]
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void Write(this Stream stream, ReadOnlySpan<char> chars)
-            => stream.Write(chars, EncodingX.DefaultEncoding);
+            => stream.Write(chars, DefaultEncoding);
 
         #endregion
 
@@ -76,7 +80,7 @@ namespace AuroraLib.Core.IO
         /// <inheritdoc cref="ReadString(Stream, int, Encoding, byte)"/>
         [DebuggerStepThrough]
         public static string ReadString(this Stream stream, int length, byte padding = 0x0)
-            => ReadString(stream, length, EncodingX.DefaultEncoding, padding);
+            => ReadString(stream, length, DefaultEncoding, padding);
 
         /// <summary>
         /// Reads a string by reading the specified number of bytes from the specified <paramref name="stream"/>.
@@ -93,11 +97,15 @@ namespace AuroraLib.Core.IO
 #if NET20_OR_GREATER
             byte[] bytes = new byte[length];
             stream.ReadExactly(bytes, 0, bytes.Length);
+            Span<byte> data = bytes.AsSpan();
 #else
-            Span<byte> bytes = stackalloc byte[length];
-            stream.ReadExactly(bytes);
+            Span<byte> data = stackalloc byte[length];
+            stream.ReadExactly(data);
 #endif
-            return encoding.GetCString(bytes, padding);
+            int index = data.IndexOf(padding);
+            if (index == -1)
+                index = data.Length;
+            return encoding.GetString(data.Slice(0, index));
         }
 
         #endregion
@@ -106,7 +114,7 @@ namespace AuroraLib.Core.IO
 
         /// <inheritdoc cref="Write(Stream, ReadOnlySpan{char}, Encoding)"/>
         public static void WriteString(this Stream stream, ReadOnlySpan<char> chars)
-            => stream.Write(chars, EncodingX.DefaultEncoding);
+            => stream.Write(chars, DefaultEncoding);
 
         /// <inheritdoc cref="Write(Stream, ReadOnlySpan{char}, Encoding)"/>
         public static void WriteString(this Stream stream, ReadOnlySpan<char> chars, Encoding encoding)
@@ -139,7 +147,7 @@ namespace AuroraLib.Core.IO
         [DebuggerStepThrough]
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void WriteString(this Stream stream, ReadOnlySpan<char> chars, int length, byte padding = 0x0)
-            => stream.WriteString(chars, EncodingX.DefaultEncoding, length, padding);
+            => stream.WriteString(chars, DefaultEncoding, length, padding);
 
         #endregion
 
@@ -174,7 +182,7 @@ namespace AuroraLib.Core.IO
         [DebuggerStepThrough]
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static string ReadCString(this Stream stream, Predicate<byte> ifstopByte)
-            => ReadCString(stream, EncodingX.DefaultEncoding, ifstopByte);
+            => ReadCString(stream, DefaultEncoding, ifstopByte);
 
         /// <summary>
         /// Reads a string from the <paramref name="stream"/> using the specified encoding until the provided <paramref name="ifstopByte"/> predicate returns true.
@@ -216,7 +224,7 @@ namespace AuroraLib.Core.IO
         [DebuggerStepThrough]
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void WriteCString(this Stream stream, ReadOnlySpan<char> chars, byte terminator = 0x0)
-            => stream.WriteCString(chars, EncodingX.DefaultEncoding, terminator);
+            => stream.WriteCString(chars, DefaultEncoding, terminator);
 
         /// <summary>
         /// Writes a string to the given stream using the specified encoding, followed by a <paramref name="terminator"/> byte.
@@ -255,7 +263,7 @@ namespace AuroraLib.Core.IO
         [DebuggerStepThrough]
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool Match(this Stream stream, ReadOnlySpan<char> expected)
-            => stream.Match(expected, EncodingX.DefaultEncoding);
+            => stream.Match(expected, DefaultEncoding);
 
         /// <summary>
         /// Matches the characters in the <paramref name="stream"/> with the specified <paramref name="expected"/> characters and throws an <see cref="InvalidIdentifierException"/> if the match fails.
@@ -276,7 +284,7 @@ namespace AuroraLib.Core.IO
         [DebuggerStepThrough]
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void MatchThrow(this Stream stream, ReadOnlySpan<char> expected)
-            => stream.MatchThrow(expected, EncodingX.DefaultEncoding);
+            => stream.MatchThrow(expected, DefaultEncoding);
 
         #endregion
 
@@ -300,7 +308,7 @@ namespace AuroraLib.Core.IO
         [DebuggerStepThrough]
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void WriteAlign(this Stream stream, int boundary, ReadOnlySpan<char> chars)
-            => stream.WriteAlign(boundary, chars, EncodingX.DefaultEncoding);
+            => stream.WriteAlign(boundary, chars, DefaultEncoding);
         #endregion
     }
 }
