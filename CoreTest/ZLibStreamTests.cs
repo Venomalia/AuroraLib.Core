@@ -1,9 +1,6 @@
-using AuroraLib.Core;
-using AuroraLib.Core.IO;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System.IO;
 using System.IO.Compression;
-using System.Reflection.Emit;
 using System.Text;
 
 namespace CoreUnitTest

@@ -23,7 +23,7 @@ namespace CoreUnitTest
                 stream.Position = 0;
 
                 Span<byte> bytes = stackalloc byte[4];
-                stream.Read(bytes);
+                stream.ReadExactly(bytes);
                 int actualVaule;
                 if (order == Endian.Little)
                     actualVaule = BinaryPrimitives.ReadInt32LittleEndian(bytes);
