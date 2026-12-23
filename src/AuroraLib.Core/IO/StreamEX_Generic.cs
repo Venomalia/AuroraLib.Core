@@ -12,15 +12,6 @@ namespace AuroraLib.Core.IO
 {
     public static partial class StreamEx
     {
-        /// <summary>
-        /// Specifies the system's byte order as either <see cref="Endian.Little"/> or <see cref="Endian.Big"/>.
-        /// </summary>
-#if BIGENDIAN
-        public const Endian SystemOrder = Endian.Big;
-#else
-        public const Endian SystemOrder = Endian.Little;
-#endif
-
         #region Read
         /// <summary>
         /// Reads a unmanaged struct of <typeparamref name="T"/> from the <see cref="Stream"/>.
