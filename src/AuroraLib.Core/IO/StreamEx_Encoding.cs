@@ -187,13 +187,13 @@ namespace AuroraLib.Core.IO
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static string ReadCString(this Stream stream, Encoding encoding, Predicate<byte> ifstopByte)
         {
-            List<byte> bytes = ReadCStringBytes(stream, ifstopByte);
-            return encoding.GetString(bytes.UnsafeAsSpan());
+            using PoolList<byte> pool = new PoolList<byte>();
+            ReadCStringBytes(stream, ifstopByte, pool);
+            return encoding.GetString(pool.UnsafeAsSpan());
         }
 
-        private static List<byte> ReadCStringBytes(this Stream stream, Predicate<byte> ifstopByte)
+        private static void ReadCStringBytes(this Stream stream, Predicate<byte> ifstopByte, IList<byte> bytes)
         {
-            List<byte> bytes = new List<byte>();
             int readByte;
             do
             {
@@ -207,8 +207,6 @@ namespace AuroraLib.Core.IO
                 bytes.Add((byte)readByte);
 
             } while (true);
-
-            return bytes;
         }
         #endregion
 
