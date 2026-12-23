@@ -1,12 +1,13 @@
 #if !NET6_0_OR_GREATER
+using AuroraLib.Core;
+using AuroraLib.Core.Internal;
 using AuroraLib.Core.IO;
-using System;
-using System.IO;
-using System.IO.Compression;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace AuroraLib.Core.IO
+#pragma warning disable IDE0130
+namespace System.IO.Compression
+#pragma warning restore IDE0130
 {
     /// <summary>Provides methods and properties used to compress and decompress streams by using the zlib data format specification.</summary>
     public sealed class ZLibStream : DeflateStream
