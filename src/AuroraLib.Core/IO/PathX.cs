@@ -100,8 +100,8 @@ namespace AuroraLib.Core.IO
             bool hasSeparator = IsDirectorySeparator(first[first.Length - 1]) || IsDirectorySeparator(second[0]);
 
             return hasSeparator ?
-                SpanExtension.StringConcat(first, second) :
-                SpanExtension.StringConcat(first, DirectorySeparatorString.AsSpan(), second);
+                MemoryExtension.StringConcat(first, second) :
+                MemoryExtension.StringConcat(first, DirectorySeparatorString.AsSpan(), second);
         }
 
         private static unsafe string JoinInternal(ReadOnlySpan<char> first, ReadOnlySpan<char> second, ReadOnlySpan<char> third)
@@ -113,10 +113,10 @@ namespace AuroraLib.Core.IO
 
             return (firstHasSeparator, secondHasSeparator) switch
             {
-                (false, false) => SpanExtension.StringConcat(first, SpanExtension.StringConcat(DirectorySeparatorString.AsSpan(), second, DirectorySeparatorString.AsSpan()).AsSpan(), third),
-                (false, true) => SpanExtension.StringConcat(first, DirectorySeparatorString.AsSpan(), second, third),
-                (true, false) => SpanExtension.StringConcat(first, second, DirectorySeparatorString.AsSpan(), third),
-                (true, true) => SpanExtension.StringConcat(first, second, third),
+                (false, false) => MemoryExtension.StringConcat(first, MemoryExtension.StringConcat(DirectorySeparatorString.AsSpan(), second, DirectorySeparatorString.AsSpan()).AsSpan(), third),
+                (false, true) => MemoryExtension.StringConcat(first, DirectorySeparatorString.AsSpan(), second, third),
+                (true, false) => MemoryExtension.StringConcat(first, second, DirectorySeparatorString.AsSpan(), third),
+                (true, true) => MemoryExtension.StringConcat(first, second, third),
             };
         }
 
