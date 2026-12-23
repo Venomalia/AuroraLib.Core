@@ -1,3 +1,4 @@
+using AuroraLib.Core;
 using AuroraLib.Core.Exceptions;
 using AuroraLib.Core.Text;
 using System;
@@ -15,6 +16,164 @@ namespace AuroraLib.Core.IO
     /// </summary>
     public static partial class StreamEx
     {
+
+        #region For
+        /// <summary>
+        /// Invokes <paramref name="func"/> of <typeparamref name="T"/> for <paramref name="count"/> times within this <typeparamref name="S"/>/>.
+        /// </summary>
+        /// <typeparam name="T">The value returned by <paramref name="func"/>.</typeparam>
+        /// <typeparam name="S"></typeparam>
+        /// <param name="stream"></param>
+        /// <param name="count">How many times the <paramref name="func"/> should be Invoke</param>
+        /// <param name="func">a function to be called <paramref name="count"/> times x</param>
+        /// <returns></returns>
+        [DebuggerStepThrough]
+        public static T[] For<T, S>(this S stream, int count, Func<S, T> func) where S : Stream
+        {
+            T[] values = new T[count];
+            for (int i = 0; i < count; i++)
+            {
+                values[i] = func(stream);
+            }
+            return values;
+        }
+
+        #endregion
+
+        #region At
+        /// <summary>
+        /// Invokes <paramref name="func"/> at the given <paramref name="offset"/> and <paramref name="origin"/> within the <typeparamref name="S"/>, retains the current position within the <typeparamref name="S"/>.
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <typeparam name="S"></typeparam>
+        /// <param name="stream"></param>
+        /// <param name="offset">A byte offset relative to the origin parameter.</param>
+        /// <param name="origin">A value of type SeekOrigin indicating the reference point used to obtain the new position.</param>
+        /// <param name="func">a function to be Invoke at the desired position</param>
+        /// <returns>The value <typeparamref name="T"/> returned by <paramref name="func"/>.</returns>
+        /// <exception cref="IOException">An I/O error occurred, or Another thread may have caused an unexpected change in the position of the operating system's file handle</exception>
+        /// <exception cref="ObjectDisposedException">The stream is closed</exception>
+        /// <exception cref="NotSupportedException">The current stream instance does not support writing</exception>
+        [DebuggerStepThrough]
+        public static T At<T, S>(this S stream, long offset, SeekOrigin origin, Func<S, T> func) where S : Stream
+        {
+            long orpos = stream.Position;
+            stream.Seek(offset, origin);
+            try
+            {
+                return func(stream);
+            }
+            finally
+            {
+                stream.Seek(orpos, SeekOrigin.Begin);
+            }
+        }
+
+        /// <summary>
+        /// Invokes <paramref name="func"/> at the given <paramref name="offset"/> and <paramref name="origin"/> within the <typeparamref name="S"/>, retains the current position within the <typeparamref name="S"/>.
+        /// </summary>
+        /// <typeparam name="S"></typeparam>
+        /// <param name="stream"></param>
+        /// <param name="offset">A byte offset relative to the origin parameter.</param>
+        /// <param name="origin">A value of type SeekOrigin indicating the reference point used to obtain the new position.</param>
+        /// <param name="func">a function to be Invoke at the desired position</param>
+        /// <exception cref="IOException">An I/O error occurred, or Another thread may have caused an unexpected change in the position of the operating system's file handle</exception>
+        /// <exception cref="ObjectDisposedException">The stream is closed</exception>
+        /// <exception cref="NotSupportedException">The current stream instance does not support writing</exception>
+        [DebuggerStepThrough]
+        public static void At<S>(this S stream, long offset, SeekOrigin origin, Action<S> func) where S : Stream
+        {
+            long orpos = stream.Position;
+            stream.Seek(offset, origin);
+            try
+            {
+                func(stream);
+            }
+            finally
+            {
+                stream.Seek(orpos, SeekOrigin.Begin);
+            }
+        }
+
+        /// <summary>
+        /// Invokes <paramref name="func"/> at the given <paramref name="position"/> within the <typeparamref name="S"/>, retains the current position within the <typeparamref name="S"/>.
+        /// </summary>
+        /// <typeparam name="T">The value returned by <paramref name="func"/>.</typeparam>
+        /// <typeparam name="S"></typeparam>
+        /// <param name="stream"></param>
+        /// <param name="position">the position within the current</param>
+        /// <param name="func">a function to be Invoke at the desired position</param>
+        /// <returns>The value <typeparamref name="T"/> returned by <paramref name="func"/>.</returns>
+        /// <exception cref="IOException">An I/O error occurred, or Another thread may have caused an unexpected change in the position of the operating system's file handle</exception>
+        /// <exception cref="ObjectDisposedException">The stream is closed</exception>
+        /// <exception cref="NotSupportedException">The current stream instance does not support writing</exception>
+        [DebuggerStepThrough]
+        public static T At<T, S>(this S stream, long position, Func<S, T> func) where S : Stream
+            => stream.At(position, SeekOrigin.Begin, func);
+
+        /// <summary>
+        /// Invokes <paramref name="func"/> at the given <paramref name="position"/> within the <typeparamref name="S"/>, retains the current position within the <typeparamref name="S"/>.
+        /// </summary>
+        /// <typeparam name="S"></typeparam>
+        /// <param name="stream"></param>
+        /// <param name="position">the position within the current</param>
+        /// <param name="func">a function to be Invoke at the desired position</param>
+        /// <exception cref="IOException">An I/O error occurred, or Another thread may have caused an unexpected change in the position of the operating system's file handle</exception>
+        /// <exception cref="ObjectDisposedException">The stream is closed</exception>
+        /// <exception cref="NotSupportedException">The current stream instance does not support writing</exception>
+        [DebuggerStepThrough]
+        public static void At<S>(this S stream, long position, Action<S> func) where S : Stream
+            => stream.At(position, SeekOrigin.Begin, func);
+        #endregion
+
+        #region Peek
+        /// <summary>
+        /// Returns the result of the given function on the specified <paramref name="stream"/> without changing the stream position.
+        /// </summary>
+        /// <typeparam name="T">The type of the value returned by the function.</typeparam>
+        /// <typeparam name="S">The type of the stream.</typeparam>
+        /// <param name="stream">The stream to peek at.</param>
+        /// <param name="func">The function to apply to the stream.</param>
+        /// <returns>The result of the given function.</returns>
+        [DebuggerStepThrough]
+        public static T Peek<T, S>(this S stream, Func<S, T> func) where S : Stream
+        {
+            long orpos = stream.Position;
+            try
+            {
+                return func(stream);
+            }
+            finally
+            {
+                stream.Seek(orpos, SeekOrigin.Begin);
+            }
+        }
+
+        /// <summary>
+        /// Reads a value of type <typeparamref name="T"/> from the given <paramref name="stream"/> without advancing its position.
+        /// </summary>
+        /// <typeparam name="T">The type of the value to read.</typeparam>
+        /// <param name="stream">The stream to read from.</param>
+        /// <returns>The value of type T read from the stream.</returns>
+        /// <exception cref="EndOfStreamException">Thrown when attempting to read <typeparamref name="T"/> beyond the end of the stream.</exception>
+        /// <exception cref="NotSupportedException">The stream does not support reading.</exception>
+        /// <exception cref="IOException">An I/O error occurred.</exception>
+        /// <exception cref="ObjectDisposedException">Methods were called after the stream was closed.</exception>
+        [DebuggerStepThrough]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static unsafe T Peek<T>(this Stream stream) where T : unmanaged
+        {
+            try
+            {
+                return stream.Read<T>();
+            }
+            finally
+            {
+                stream.Position -= sizeof(T);
+            }
+        }
+        #endregion
+
         #region PeekByte
         /// <summary>
         /// Peek the next byte
@@ -31,7 +190,7 @@ namespace AuroraLib.Core.IO
         }
         #endregion
 
-        #region To
+        #region ToArray
         /// <summary>
         /// Writes the stream contents to a byte array, regardless of the <see cref="Stream.Position"/>.
         /// </summary>
@@ -40,11 +199,12 @@ namespace AuroraLib.Core.IO
         [DebuggerStepThrough]
         public static byte[] ToArray(this Stream stream)
         {
-            byte[] copy = new byte[stream.Length];
             stream.Seek(0, SeekOrigin.Begin);
-#if NET8_0_OR_GREATER
+#if NET6_0_OR_GREATER
+            byte[] copy = GC.AllocateUninitializedArray<byte>(checked((int)stream.Length));
             stream.ReadExactly(copy);
 #else
+            byte[] copy = new byte[checked((int)stream.Length)];
             stream.ReadExactly(copy, 0, copy.Length);
 #endif
             return copy;
