@@ -449,6 +449,51 @@ namespace AuroraLib.Core.IO
 
         #endregion
 
+        #region WritePadding
+
+        /// <summary>
+        /// Writes the specified padding byte until the requested number of bytes has been written.
+        /// </summary>
+        /// <param name="stream">The stream to write to.</param>
+        /// <param name="count">The total number of padding bytes to write.</param>
+        /// <param name="padding">The padding byte (default is 0x00).</param>
+        [DebuggerStepThrough]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static void WritePadding(this Stream stream, int count, byte padding = 0x00)
+        {
+            if (count == 0)
+                return;
+
+            Span<byte> buffer = stackalloc byte[Math.Min(count, 0x100)];
+            buffer.Fill(padding);
+            stream.WritePadding(count, buffer);
+        }
+
+        /// <summary>
+        /// Writes the specified padding pattern repeatedly until the requested number of bytes has been written.
+        /// </summary>
+        /// <param name="stream">The stream to write to.</param>
+        /// <param name="count">The total number of padding bytes to write.</param>
+        /// <param name="padding">The padding pattern to repeat.</param>
+        [DebuggerStepThrough]
+        public static void WritePadding(this Stream stream, int count, ReadOnlySpan<byte> padding)
+        {
+            if (count == 0)
+                return;
+
+            if (padding.IsEmpty)
+                throw new ArgumentException("Padding pattern cannot be empty.", nameof(padding));
+
+            while (count > 0)
+            {
+                int length = Math.Min(count, padding.Length);
+                stream.Write(padding.Slice(0, length));
+                count -= length;
+            }
+        }
+
+        #endregion
+
         #region WriteAlign
 
         /// <summary>
@@ -456,19 +501,17 @@ namespace AuroraLib.Core.IO
         /// </summary>
         /// <param name="stream">The stream to write to.</param>
         /// <param name="boundary">The boundary to align the position of the stream with.</param>
-        /// <param name="Padding">The byte value to use for padding (default is 0x00).</param>
+        /// <param name="padding">The byte value to use for padding (default is 0x00).</param>
         /// <exception cref="ArgumentOutOfRangeException">Thrown when boundary is less than or equal to 0 or not a power of 2.</exception>
         [DebuggerStepThrough]
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void WriteAlign(this Stream stream, int boundary = 32, byte Padding = 0x00)
+        public static void WriteAlign(this Stream stream, int boundary = 32, byte padding = 0x00)
         {
             int remainder = GetAlignmentRemainder(stream.Position, boundary);
             if (remainder == 0)
                 return;
 
-            Span<byte> bytes = stackalloc byte[boundary - remainder];
-            bytes.Fill(Padding);
-            stream.Write(bytes);
+            stream.WritePadding(boundary - remainder, padding);
         }
 
         /// <summary>
@@ -485,13 +528,7 @@ namespace AuroraLib.Core.IO
             if (remainder == 0)
                 return;
 
-            int PadCount = boundary - remainder;
-            while (PadCount > 0)
-            {
-                int i = Math.Min(PadCount, padding.Length);
-                stream.Write(padding.Slice(0, i));
-                PadCount -= i;
-            }
+            stream.WritePadding(boundary - remainder, padding);
         }
 
         #endregion
