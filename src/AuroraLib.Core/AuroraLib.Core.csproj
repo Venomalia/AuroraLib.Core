@@ -7,12 +7,12 @@
     <Nullable>enable</Nullable>
     <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
     <Title>AuroraLib.Core</Title>
-	<Version>1.7.2.0</Version>
+	<Version>1.8.0.0</Version>
     <AssemblyVersion>$(Version)</AssemblyVersion>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageRequireLicenseAcceptance>True</PackageRequireLicenseAcceptance>
-    <PackageTags>StructureReader Modding uint24 int24 uint128 BigEndian</PackageTags>
-    <Description>High-performance and memory-efficient tools for binary data manipulation and stream handling.</Description>
+    <PackageTags>Legacy;MultiTargeting;IO;Streams;Memory;Serialization;Endian;BigEndian;StructureReader;Int24;UInt24</PackageTags>
+	<Description>A high-performance binary data utility library providing stream handling, memory management, binary structures, compatibility support for older .NET versions.</Description>
     <Authors>Venomalia</Authors>
     <PackageIcon>icon.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>
