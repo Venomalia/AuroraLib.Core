@@ -1,6 +1,7 @@
 using AuroraLib.Core.Exceptions;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Linq;
 using System.Runtime.CompilerServices;
@@ -111,6 +112,20 @@ namespace AuroraLib.Core.Collections
 
 #endif
 
+#if !NET8_0_OR_GREATER
+        /// <summary>
+        /// Returns a read-only <see cref="ReadOnlyDictionary{TKey, TValue}"/> wrapper
+        /// for the current dictionary.
+        /// </summary>
+        /// <typeparam name="TKey">The type of keys in the dictionary.</typeparam>
+        /// <typeparam name="TValue">The type of values in the dictionary.</typeparam>
+        /// <param name="dictionary">The dictionary to wrap.</param>
+        /// <returns>An object that acts as a read-only wrapper around the current <see cref="IDictionary{TKey, TValue}"/>.</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="dictionary"/> is null.</exception>
+        public static ReadOnlyDictionary<TKey, TValue> AsReadOnly<TKey, TValue>(this IDictionary<TKey, TValue> dictionary) where TKey : notnull =>
+            new ReadOnlyDictionary<TKey, TValue>(dictionary);
+#endif
+
         /// <summary>
         /// Adds a range of elements from the specified sequence to the <paramref name="collection"/>.
         /// </summary>
@@ -184,21 +199,10 @@ namespace AuroraLib.Core.Collections
         /// <inheritdoc cref="AddUniqueRange{TKey, TValue}(IDictionary{TKey, TValue}, ReadOnlySpan{KeyValuePair{TKey, TValue}})"/>
         public static void AddUniqueRange<TKey, TValue>(this IDictionary<TKey, TValue> dictionary, IEnumerable<KeyValuePair<TKey, TValue>> enumerable) where TKey : notnull
         {
-            if (enumerable is KeyValuePair<TKey, TValue>[] array)
+            foreach (KeyValuePair<TKey, TValue> pair in enumerable)
             {
-                dictionary.AddUniqueRange(array.AsSpan());
-            }
-            else if (enumerable is List<KeyValuePair<TKey, TValue>> list)
-            {
-                dictionary.AddUniqueRange(CollectionsMarshal.AsSpan(list));
-            }
-            else
-            {
-                foreach (KeyValuePair<TKey, TValue> pair in enumerable)
-                {
-                    if (!dictionary.ContainsKey(pair.Key))
-                        dictionary.Add(pair);
-                }
+                if (!dictionary.ContainsKey(pair.Key))
+                    dictionary.Add(pair);
             }
         }
     }
