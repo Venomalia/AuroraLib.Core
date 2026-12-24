@@ -5,7 +5,7 @@ using System.Runtime.CompilerServices;
 
 namespace AuroraLib.Core.IO
 {
-    public static partial class StreamEx
+    public static partial class StreamExtension
     {
         private static class ThrowHelper
         {

@@ -9,7 +9,7 @@ using System.Text;
 
 namespace AuroraLib.Core.IO
 {
-    public static partial class StreamEx
+    public static partial class StreamExtension
     {
         /// <summary>
         /// The default encoding used for operations.

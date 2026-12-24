@@ -10,16 +10,30 @@ using System.Runtime.InteropServices;
 
 namespace AuroraLib.Core.IO
 {
-    public static partial class StreamEx
+    public static partial class StreamExtension
     {
         #region Read
+        /// <summary>
+        /// Reads a span of <typeparamref name="T"/> from the <see cref="Stream"/>.
+        /// </summary>
+        /// <typeparam name="T">The type of the values in the span.</typeparam>
+        /// <param name="stream">The stream to read from.</param>
+        /// <param name="values">The span of values to read into.</param>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static void Read<T>(this Stream stream, Span<T> values) where T : unmanaged
+        {
+            Span<byte> buffer = MemoryMarshal.Cast<T, byte>(values);
+
+            if (stream.Read(buffer) != buffer.Length)
+                ThrowHelper.EndOfStreamException<T>(values.Length);
+        }
+
         /// <summary>
         /// Reads a unmanaged struct of <typeparamref name="T"/> from the <see cref="Stream"/>.
         /// </summary>
         /// <typeparam name="T">The type of element.</typeparam>
         /// <param name="stream">The stream to read from.</param>
         /// <returns>The value <typeparamref name="T"/> that were read.</returns>
-        /// <inheritdoc cref="ThrowHelper.EndOfStreamException{T}()"/>
         [DebuggerStepThrough]
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static unsafe T Read<T>(this Stream stream) where T : unmanaged
@@ -31,22 +45,6 @@ namespace AuroraLib.Core.IO
                 ThrowHelper.EndOfStreamException<T>();
 
             return value;
-        }
-
-        /// <summary>
-        /// Reads a span of <typeparamref name="T"/> from the <see cref="Stream"/>.
-        /// </summary>
-        /// <typeparam name="T">The type of the values in the span.</typeparam>
-        /// <param name="stream">The stream to read from.</param>
-        /// <param name="values">The span of values to read into.</param>
-        /// <inheritdoc cref="ThrowHelper.EndOfStreamException{T}()"/>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public unsafe static void Read<T>(this Stream stream, Span<T> values) where T : unmanaged
-        {
-            Span<byte> buffer = MemoryMarshal.Cast<T, byte>(values);
-
-            if (stream.Read(buffer) != buffer.Length)
-                ThrowHelper.EndOfStreamException<T>(values.Length);
         }
         #endregion
 
@@ -72,7 +70,7 @@ namespace AuroraLib.Core.IO
         /// <param name="stream">The stream to write the data to.</param>
         /// <param name="span">The ReadOnlySpan containing the data to write.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static unsafe void Write<T>(this Stream stream, ReadOnlySpan<T> span) where T : unmanaged
+        public static void Write<T>(this Stream stream, ReadOnlySpan<T> span) where T : unmanaged
         {
             ReadOnlySpan<byte> buffer = MemoryMarshal.Cast<T, byte>(span);
             stream.Write(buffer);

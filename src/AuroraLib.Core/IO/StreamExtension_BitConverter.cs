@@ -6,7 +6,7 @@ using System.Runtime.CompilerServices;
 
 namespace AuroraLib.Core.IO
 {
-    public static partial class StreamEx
+    public static partial class StreamExtension
     {
         #region Read
 
@@ -353,7 +353,7 @@ namespace AuroraLib.Core.IO
         /// <param name="order">The endianness of the data to write.</param>
         [DebuggerStepThrough]
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static unsafe void Write(this Stream stream, ushort value, Endian order)
+        public static void Write(this Stream stream, ushort value, Endian order)
             => stream.Write(order == Endian.Little ? value : BinaryPrimitives.ReverseEndianness(value));
 
         /// <summary>
@@ -364,7 +364,7 @@ namespace AuroraLib.Core.IO
         /// <param name="order">The endianness of the data to write.</param>
         [DebuggerStepThrough]
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static unsafe void Write(this Stream stream, short value, Endian order)
+        public static void Write(this Stream stream, short value, Endian order)
             => stream.Write(order == Endian.Little ? value : BinaryPrimitives.ReverseEndianness(value));
 
         /// <summary>
@@ -432,7 +432,6 @@ namespace AuroraLib.Core.IO
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static unsafe void Write(this Stream stream, long value, Endian order)
             => stream.Write(order == Endian.Little ? value : BinaryPrimitives.ReverseEndianness(value));
-
 
         #endregion
 

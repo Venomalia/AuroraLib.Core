@@ -1,3 +1,4 @@
+#if !NET8_0_OR_GREATER
 using System;
 using System.Buffers;
 using System.Diagnostics;
@@ -7,75 +8,10 @@ using System.Runtime.InteropServices;
 
 namespace AuroraLib.Core.IO
 {
-    public static class StreamExtension
+    public static partial class StreamExtension
     {
-        #region Read
-        /// <summary>
-        /// Reads a span of <typeparamref name="T"/> from the <see cref="Stream"/>.
-        /// </summary>
-        /// <typeparam name="T">The type of the values in the span.</typeparam>
-        /// <param name="stream">The stream to read from.</param>
-        /// <param name="values">The span of values to read into.</param>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void Read<T>(this Stream stream, Span<T> values) where T : unmanaged
-        {
-            Span<byte> buffer = MemoryMarshal.Cast<T, byte>(values);
-
-            if (stream.Read(buffer) != buffer.Length)
-                throw EndOfStreamException(values.Length * Unsafe.SizeOf<T>());
-        }
-
-        /// <summary>
-        /// Reads a unmanaged struct of <typeparamref name="T"/> from the <see cref="Stream"/>.
-        /// </summary>
-        /// <typeparam name="T">The type of element.</typeparam>
-        /// <param name="stream">The stream to read from.</param>
-        /// <returns>The value <typeparamref name="T"/> that were read.</returns>
-        [DebuggerStepThrough]
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static unsafe T Read<T>(this Stream stream) where T : unmanaged
-        {
-            T value;
-            Span<byte> buffer = new Span<byte>(&value, sizeof(T));
-
-            if (stream.Read(buffer) != buffer.Length)
-                throw EndOfStreamException(Unsafe.SizeOf<T>());
-
-            return value;
-        }
-        #endregion
-
-        #region Write
-        /// <summary>
-        /// Writes the specified Value of <typeparamref name="T"/> to the <see cref="Stream"/>.
-        /// </summary>
-        /// <typeparam name="T">The type of the value to write.</typeparam>
-        /// <param name="stream">The stream to write the value to.</param>
-        /// <param name="value">The value to write to the stream.</param>
-        [DebuggerStepThrough]
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static unsafe void Write<T>(this Stream stream, T value) where T : unmanaged
-        {
-            Span<byte> buffer = new Span<byte>(&value, sizeof(T));
-            stream.Write(buffer);
-        }
-
-        /// <summary>
-        /// Writes the data from the specified <see cref="ReadOnlySpan{T}"/> to the <see cref="Stream"/>.
-        /// </summary>
-        /// <typeparam name="T">The type of elements in the span.</typeparam>
-        /// <param name="stream">The stream to write the data to.</param>
-        /// <param name="span">The ReadOnlySpan containing the data to write.</param>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void Write<T>(this Stream stream, ReadOnlySpan<T> span) where T : unmanaged
-        {
-            ReadOnlySpan<byte> buffer = MemoryMarshal.Cast<T, byte>(span);
-            stream.Write(buffer);
-        }
-        #endregion
 
         #region Compatibility
-#if !NET8_0_OR_GREATER
 
 #if NET20_OR_GREATER || NETSTANDARD2_0
         /// <inheritdoc cref="Stream.Read(byte[], int, int)"/>
@@ -223,10 +159,10 @@ namespace AuroraLib.Core.IO
 
             return totalRead;
         }
-#endif
+        private static EndOfStreamException EndOfStreamException(int count) => new EndOfStreamException($"Cannot read {count} bytes is beyond the end of the stream.");
+
         #endregion
 
-        private static EndOfStreamException EndOfStreamException(int count) => new EndOfStreamException($"Cannot read {count} bytes is beyond the end of the stream.");
     }
 }
-
+#endif

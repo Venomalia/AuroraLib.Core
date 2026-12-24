@@ -1,6 +1,5 @@
 using AuroraLib.Core;
 using AuroraLib.Core.Exceptions;
-using AuroraLib.Core.Text;
 using System;
 using System.Buffers;
 using System.Collections.Generic;
@@ -14,7 +13,7 @@ namespace AuroraLib.Core.IO
     /// <summary>
     /// Extension of the <see cref="Stream"/>.
     /// </summary>
-    public static partial class StreamEx
+    public static partial class StreamExtension
     {
 
         #region For
@@ -283,7 +282,7 @@ namespace AuroraLib.Core.IO
         /// <inheritdoc cref="Search(Stream, ReadOnlySpan{byte})"/>
         [DebuggerStepThrough]
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool Search(this Stream stream, string pattern) => stream.Search(EncodingX.DefaultEncoding.GetBytes(pattern));
+        public static bool Search(this Stream stream, string pattern) => stream.Search(DefaultEncoding.GetBytes(pattern));
 
         /// <inheritdoc cref="Search(Stream, ReadOnlySpan{byte})"/>
         /// <param name="stream">The stream to search.</param>
