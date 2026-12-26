@@ -30,38 +30,6 @@ namespace AuroraLib.Core.Collections
             list.Insert(newIndex, item);
         }
 
-        /// <summary>
-        /// Computes the hash code for the elements in the specified collection./>.
-        /// </summary>
-        /// <typeparam name="T">The type of elements in the enumerable.</typeparam>
-        /// <param name="values">The enumerable collection of elements to compute the hash code from.</param>
-        /// <returns>The computed hash code.</returns>
-        [DebuggerStepThrough]
-        public static int SequenceGetHashCode<T>(this IEnumerable<T> values)
-        {
-            ThrowIf.Null(values);
-
-            if (!values.Any())
-                return 0;
-
-#if NET20_OR_GREATER || NETSTANDARD2_0
-            int hashCode = 17;
-            foreach (var item in values)
-            {
-                hashCode = hashCode * 23 + (item is null ? 0 : item.GetHashCode());
-            }
-            return hashCode;
-#else
-            HashCode gen = default;
-            foreach (T b in values)
-            {
-                gen.Add(b);
-            }
-            return gen.ToHashCode();
-#endif
-        }
-
-#if !NET5_0_OR_GREATER
 #if !NET8_0_OR_GREATER
         /// <summary>
         /// Returns a read-only <see cref="ReadOnlyDictionary{TKey, TValue}"/> wrapper
